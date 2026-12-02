@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiny Stars · Reimbursement sheets</title>
 <style>
-:root{--ink:#221a45;--plum:#402070;--gold:#f4b52c;--berry:#d23b77;--bg:#f3f1f8;--card:#fff;--line:#ddd7ec;--muted:#6a6385;--chk:#fff4c7;--chkline:#e2b11b;--bad:#b3261e}
+:root{--ink:#221a45;--plum:#402070;--gold:#f4b52c;--berry:#d23b77;--bg:#f3f1f8;--card:#fff;--line:#ddd7ec;--muted:#6a6385;--chk:#fff4c7;--chkline:#e2b11b;--bad:#b3261e;--ok:#1d6b33}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
@@ -18,29 +18,37 @@ button{cursor:pointer}
 .bar .ttl b{font-size:17px;letter-spacing:.2px}
 .bar .ttl span{font-size:12px;color:#cfc6ee}
 .bar .sp{flex:1}
-.btn{border:0;border-radius:10px;padding:9px 16px;font-weight:600}
-.btn{white-space:nowrap}
+.btn{border:0;border-radius:10px;padding:9px 16px;font-weight:600;white-space:nowrap}
 .btn .sm{display:none}
 .btn.primary{background:var(--gold);color:#2a1a00}
 .btn.primary:hover{filter:brightness(1.05)}
 .btn.ghost{background:rgba(255,255,255,.12);color:#fff}
 .btn.ghost.warn{background:var(--berry)}
-main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:18px;padding:18px;align-items:start}
-.editor{display:flex;flex-direction:column;gap:12px}
+main{display:grid;grid-template-columns:minmax(380px,540px) 1fr;gap:18px;padding:18px;align-items:start}
+.editor{display:flex;flex-direction:column;gap:12px;min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.drop{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:22px 16px;border:2px dashed #b9acdf;border-radius:14px;background:#fff;cursor:pointer;transition:.15s}
-.drop:hover,.drop.over{border-color:var(--plum);background:#f7f3ff}
-.drop .big{font-size:17px;font-weight:700;color:var(--plum)}
-.drop .ico{font-size:26px;line-height:1}
-.drop span{color:var(--muted);font-size:13px}
+.adder{display:flex;flex-direction:column;gap:10px;border:2px dashed #b9acdf;transition:.15s}
+.adder.over{border-color:var(--plum);background:#f7f3ff}
+.adder .big{font-size:17px;font-weight:700;color:var(--plum)}
+.addbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.addbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:#faf8ff;cursor:pointer;text-align:center;font-size:22px;line-height:1.1;min-height:88px}
+.addbtn:hover{border-color:var(--plum);background:#f3eeff}
+.addbtn b{font-size:13px;color:var(--plum);margin-top:4px}
+.addbtn span{font-size:11px;color:var(--muted);font-weight:400}
+.addhint{font-size:12px;color:var(--muted)}
+@media (hover:hover) and (pointer:fine){.addbtn.cam{display:none}.addbtns{grid-template-columns:1fr 1fr}}
 .settings{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
 .settings label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
 .settings input[type=text],.settings input[type=date]{border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--ink);font-weight:400;background:#fff}
 .settings .chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-weight:500;font-size:13px}
-.settings .chk input{width:17px;height:17px;accent-color:var(--plum)}
+.settings .chk input{width:17px;height:17px;accent-color:var(--plum);flex:none}
+.settings .wide{grid-column:1/-1}
 .note{display:none;padding:10px 12px;border-radius:10px;background:#fff8dc;border:1px solid #f0d77d;font-size:13px}
 .note.show{display:block}
 .note.err{background:#fde8e7;border-color:#f3b4b0;color:var(--bad)}
+.note.info{background:#eef3ff;border-color:#c7d6fb;color:#1b3f8f}
+.drive{font-size:13px;color:var(--plum);font-weight:600;text-decoration:none}
+.drive:hover{text-decoration:underline}
 .rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .row{display:grid;grid-template-columns:28px 64px 1fr;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;position:relative}
 .row.drag{opacity:.45}
@@ -49,14 +57,15 @@ main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:18px;padding
 .rnum{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:grab;color:var(--plum);font-weight:800;font-size:16px;user-select:none}
 .rnum small{font-size:16px;color:#b9b0d6;font-weight:400;line-height:.6}
 .thumb{width:64px;height:84px;border-radius:8px;background:#f1eef8;border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);text-align:center;cursor:pointer}
-.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
 .thumb.empty{cursor:default}
-.rhead{display:flex;align-items:center;gap:8px;min-height:22px;margin-bottom:6px;padding-right:86px}
+.rhead{display:flex;align-items:center;gap:8px;min-height:22px;margin-bottom:2px;padding-right:86px}
 .rname{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rsrc{font-size:11px;color:var(--muted);margin-bottom:6px}
 .chip{flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#ece8f7;color:var(--plum)}
 .chip.reading{background:#e7f0ff;color:#1b4fb5}
 .chip.check{background:var(--chk);color:#7a5a00}
-.chip.done{background:#e3f5e7;color:#1d6b33}
+.chip.done{background:#e3f5e7;color:var(--ok)}
 .chip.error{background:#fde8e7;color:var(--bad)}
 .spin{display:inline-block;width:10px;height:10px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px;margin-right:4px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -68,6 +77,7 @@ main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:18px;padding
 .fields .chk input,.fields .chk select{background:var(--chk);border-color:var(--chkline)}
 .rtot{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;font-size:11px;color:var(--muted);font-weight:600}
 .rtot b{font-size:15px;color:var(--ink)}
+.rfx{grid-column:1/-1;font-size:12px;background:#eef3ff;border:1px solid #c7d6fb;color:#1b3f8f;border-radius:8px;padding:6px 8px;margin-top:6px}
 .rerr{grid-column:1/-1;font-size:12px;color:var(--bad);margin-top:4px}
 .ract{position:absolute;top:8px;right:8px;display:flex;gap:4px}
 .ract button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--plum);font-weight:700;padding:0;font-size:13px}
@@ -75,8 +85,6 @@ main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:18px;padding
 .ract button.sure{width:auto;padding:0 8px;background:var(--berry);border-color:var(--berry);color:#fff;font-size:12px}
 .ract button:disabled{opacity:.35;cursor:default}
 .addrow{align-self:flex-start;border:1px dashed #b9acdf;background:transparent;border-radius:10px;padding:7px 12px;color:var(--plum);font-weight:600}
-.drive{font-size:13px;color:var(--plum);font-weight:600;text-decoration:none}
-.drive:hover{text-decoration:underline}
 .hint{font-size:12px;color:var(--muted)}
 .preview{position:sticky;top:78px;max-height:calc(100vh - 96px);overflow:auto;background:#e4e0ee;border-radius:14px;padding:16px;border:1px solid var(--line)}
 .pv-wrap{margin:0 auto}
@@ -84,8 +92,8 @@ main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:18px;padding
 #paper .page{margin:0 0 16px;box-shadow:0 2px 14px rgba(30,20,70,.18)}
 .viewer{position:fixed;inset:0;background:rgba(20,12,45,.75);z-index:20;display:none;padding:24px;gap:16px}
 .viewer.show{display:flex}
-.viewer .img{flex:1.3;display:flex;align-items:center;justify-content:center;min-width:0}
-.viewer .img img{max-width:100%;max-height:100%;border-radius:8px;background:#fff}
+.viewer .img{flex:1.3;overflow:auto;min-width:0;text-align:center}
+.viewer .img img{max-width:100%;border-radius:8px;background:#fff;margin-bottom:8px}
 .viewer .txt{flex:1;background:#fff;border-radius:12px;padding:14px;overflow:auto;min-width:0}
 .viewer pre{white-space:pre-wrap;font:12px/1.45 Consolas,monospace;margin:8px 0 0}
 .viewer .close{position:absolute;top:14px;right:18px;background:#fff;border:0;border-radius:99px;width:34px;height:34px;font-size:18px}
@@ -103,6 +111,7 @@ main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:18px;padding
   .fields .w2{grid-column:span 2}
   .row{grid-template-columns:24px 52px 1fr}
   .thumb{width:52px;height:70px}
+  .addbtn{min-height:80px;padding:10px 4px}
 }
 
 /* ---------- The printed form (sizes match the Excel form at 96 px per inch) ---------- */
@@ -121,24 +130,25 @@ main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:18px;padding
 .f-budget th:first-child,.f-budget td:first-child{width:89px}
 .f-main{margin-top:17px;border-collapse:collapse;width:100%;table-layout:fixed}
 .f-main th{background:#402070;color:#fff;font-weight:700;height:28px;border:1px solid #443c3c;text-align:center;font-size:13.4px}
-.f-main td{height:21.3px;border:1px solid #443c3c;padding:0 2px 1px;vertical-align:bottom;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.f-main td{height:var(--rowh,21.3px);font-size:var(--rowf,13.4px);border:1px solid #443c3c;padding:0 2px 1px;vertical-align:bottom;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .f-main td.c{text-align:center}
 .f-main td.r{text-align:right}
 .f-main tr.tot td{background:#f3effa;height:26px;font-weight:700;vertical-align:bottom;padding-bottom:1px}
 .f-main tr.tot td.lbl{border-right:1px solid #443c3c}
-.f-main tr.tot td.blank{border-left:1px solid #443c3c;border-right:0}
 .f-main thead{display:table-header-group}
 .f-main tr{break-inside:avoid}
 .f-sumlbl{margin-top:22px;padding-left:3px}
-.f-sum{border:1px solid #443c3c;height:95px;padding:1px 3px;white-space:pre-line;margin-top:1px}
+.f-sum{border:1px solid #443c3c;height:95px;padding:1px 3px;white-space:pre-line;margin-top:1px;overflow:hidden}
 .f-sign{display:flex;align-items:flex-end;margin-top:23px;height:20px}
 .f-sign:first-of-type{margin-top:30px}
 .f-sign .lbl{width:124px;padding-left:3px}
 .f-sign .f-line{flex:none;width:421px;border-bottom-width:2px}
-.page.rcpt{display:flex;flex-direction:column;align-items:center;gap:10px;font-family:"Segoe UI",Arial,sans-serif}
+.page.rcpt{display:flex;flex-direction:column;align-items:center;gap:8px;font-family:"Segoe UI",Arial,sans-serif}
 .rcpt .cap{align-self:stretch;font-size:13px;color:#333;border-bottom:1px solid #ccc;padding-bottom:6px}
 .rcpt .cap b{color:#402070}
-.rcpt img{max-width:100%;max-height:880px;object-fit:contain}
+.rcpt .pics{flex:1;display:flex;gap:14px;justify-content:center;align-items:flex-start;width:100%;min-height:0}
+.rcpt .pics img{max-width:100%;max-height:880px;object-fit:contain;min-width:0}
+.rcpt .pics.cols img{flex:1 1 0;max-height:880px}
 .rcpt .noimg{margin-top:60px;color:#666;font-size:14px}
 
 @media print{
@@ -166,12 +176,15 @@ main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:18px;padding
 
 <main>
   <section class="editor">
-    <label class="drop" id="drop">
-      <input type="file" id="file" accept="image/*,application/pdf,.pdf,.heic" multiple hidden>
-      <div class="ico">🧾</div>
+    <div class="card adder" id="adder">
       <div class="big">Add receipts</div>
-      <span>Drop photos or PDFs here, or tap to choose. They go in the order you add them: the first receipt is row 1.</span>
-    </label>
+      <div class="addbtns">
+        <label class="addbtn cam"><input type="file" id="fileCam" accept="image/*" capture="environment" hidden>📷<b>Take a photo</b><span>of a paper receipt</span></label>
+        <label class="addbtn"><input type="file" id="filePhotos" accept="image/*,.heic,.heif,application/pdf,.pdf" multiple hidden>🧾<b>Photos &amp; scans</b><span>photos, CamScanner JPG or PDF</span></label>
+        <label class="addbtn"><input type="file" id="filePdf" accept="application/pdf,.pdf" multiple hidden>📄<b>Digital invoices</b><span>PDF invoices &amp; e-receipts</span></label>
+      </div>
+      <div class="addhint">Or drop files anywhere on this page. Receipts go in the order you add them: the first one is row 1. A scanned PDF with several pages becomes one row per page. Big files are fine.</div>
+    </div>
 
     <div class="card settings">
       <label>Submitted by <input type="text" id="submittedBy"></label>
@@ -180,12 +193,13 @@ main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:18px;padding
       <div></div>
       <label class="chk"><input type="checkbox" id="splitTax"> Put GST in the Tax column</label>
       <label class="chk"><input type="checkbox" id="attach"> Print the receipts after the form</label>
+      <label class="chk wide"><input type="checkbox" id="splitScans"> Scanned PDFs: each page is a separate receipt</label>
     </div>
 
     <div class="note" id="note"></div>
+    <a class="drive" id="driveLink" target="_blank" hidden>📁 All receipts for this sheet are in one Google Drive folder ↗</a>
     <ol class="rows" id="rows"></ol>
     <button class="addrow" id="addRow" type="button">+ Add a row by hand</button>
-    <a class="drive" id="driveLink" target="_blank" hidden>Receipts for this sheet in Google Drive ↗</a>
     <div class="hint">Your sheet is kept on this device until you start a new one.</div>
   </section>
 
@@ -204,9 +218,9 @@ main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:18px;padding
 
 <script>
 // ==== RECEIPT PARSER START ====
-/* Reads the text Drive's OCR found on a receipt and picks out the date,
-   the supplier, the total and the tax. Everything here is a best guess;
-   the page highlights anything it isn't sure about. */
+/* Reads the text of a receipt or invoice (from Drive's OCR, or straight from
+   a digital PDF) and picks out the date, supplier, total, tax and currency.
+   The page highlights anything it isn't sure about. */
 const ReceiptParser = (() => {
   const MONTHS = {jan:1,january:1,janv:1,janvier:1,feb:2,february:2,fev:2,'fév':2,fevr:2,'févr':2,fevrier:2,'février':2,
     mar:3,march:3,mars:3,apr:4,april:4,avr:4,avril:4,may:5,mai:5,jun:6,june:6,juin:6,jul:7,july:7,juil:7,juillet:7,
@@ -214,7 +228,7 @@ const ReceiptParser = (() => {
     nov:11,november:11,novembre:11,dec:12,december:12,'déc':12,decembre:12,'décembre':12};
   const MON = Object.keys(MONTHS).sort((a, b) => b.length - a.length).join('|');
 
-  // Known stores. "top" ones are common words, so they only count near the top of the receipt.
+  // Known stores and services. "top" ones are common words, so they only count near the top.
   const KNOWN = [
     ['Dollarama', /dollarama/i], ['Dollar Tree', /dollar\s*tree/i], ['Costco', /costco/i], ['Amazon', /amazon|amzn/i],
     ['Walmart', /wal[\s-]?mart/i], ['Real Canadian Superstore', /superstore/i], ['No Frills', /no\s*frills/i],
@@ -225,21 +239,25 @@ const ReceiptParser = (() => {
     ['Michaels', /michaels/i, 1], ['Giant Tiger', /giant\s*tiger/i], ['Winners', /\bwinners\b/i, 1], ['HomeSense', /home\s*sense/i],
     ['Marshalls', /marshalls/i, 1], ['Best Buy', /best\s*buy/i], ['Toys"R"Us', /toys\s*.?r.?\s*us/i], ['Indigo', /\bindigo\b|chapters/i, 1],
     ['Bulk Barn', /bulk\s*barn/i], ['Princess Auto', /princess\s*auto/i], ['Peavey Mart', /peavey/i], ['Sport Chek', /sport\s*chek/i],
-    ['Old Navy', /old\s*navy/i], ['Esso', /\besso\b/i], ['Shell', /\bshell\b/i, 1], ['Petro-Canada', /petro[\s-]*can/i],
-    ['Husky', /\bhusky\b/i, 1], ['Mobil', /\bmobil\b/i, 1], ['Chevron', /chevron/i], ['Fas Gas', /fas\s*gas/i], ['Centex', /centex/i],
-    ['Tim Hortons', /tim\s*horton/i], ["McDonald's", /mcdonald/i], ['Starbucks', /starbucks/i], ['Subway', /\bsubway\b/i, 1],
-    ["Domino's", /domino'?s/i], ['Pizza Hut', /pizza\s*hut/i], ['Little Caesars', /little\s*caesar/i], ['Boston Pizza', /boston\s*pizza/i],
-    ["Wendy's", /wendy'?s/i], ['A&W', /\ba\s*&\s*w\b/i, 1], ['Booster Juice', /booster\s*juice/i], ['Uber Eats', /uber\s*eats/i],
-    ['SkipTheDishes', /skip\s*the\s*dishes/i], ['DoorDash', /doordash/i], ['RBC', /\brbc\b|royal\s*bank/i], ['TD', /td\s*canada\s*trust|\btd\s*bank/i],
+    ['Old Navy', /old\s*navy/i], ['Treasure Hunt Bins', /treasure\s*hunt/i], ['Esso', /\besso\b/i], ['Shell', /\bshell\b/i, 1],
+    ['Petro-Canada', /petro[\s-]*can/i], ['Husky', /\bhusky\b/i, 1], ['Mobil', /\bmobil\b/i, 1], ['Chevron', /chevron/i],
+    ['Fas Gas', /fas\s*gas/i], ['Centex', /centex/i], ['Tim Hortons', /tim\s*horton/i], ["McDonald's", /mcdonald/i],
+    ['Starbucks', /starbucks/i], ['Subway', /\bsubway\b/i, 1], ["Domino's", /domino'?s/i], ['Pizza Hut', /pizza\s*hut/i],
+    ['Little Caesars', /little\s*caesar/i], ['Boston Pizza', /boston\s*pizza/i], ["Wendy's", /wendy'?s/i], ['A&W', /\ba\s*&\s*w\b/i, 1],
+    ['Booster Juice', /booster\s*juice/i], ['Uber Eats', /uber\s*eats/i], ['SkipTheDishes', /skip\s*the\s*dishes/i],
+    ['DoorDash', /doordash/i], ['RBC', /\brbc\b|royal\s*bank/i], ['TD', /td\s*canada\s*trust|\btd\s*bank/i],
     ['Scotiabank', /scotiabank/i], ['BMO', /\bbmo\b|bank\s*of\s*montreal/i], ['CIBC', /\bcibc\b/i], ['ATB Financial', /\batb\b/i, 1],
     ['Servus', /servus/i], ['Canada Post', /canada\s*post|postes\s*canada/i], ['Telus', /telus/i], ['Rogers', /\brogers\b/i, 1],
     ['Bell', /\bbell\s*(canada|mobility)\b/i], ['Shaw', /\bshaw\b/i, 1], ['Apple', /\bapple\b/i, 1], ['Google', /\bgoogle\b/i, 1],
     ['Microsoft', /microsoft/i], ['Temu', /\btemu\b/i], ['Shein', /\bshein\b/i], ['AliExpress', /aliexpress/i], ['eBay', /\bebay\b/i],
-    ['Etsy', /\betsy\b/i], ['Wayfair', /wayfair/i], ['Scholar\'s Choice', /scholar'?s\s*choice/i], ['Mastermind Toys', /mastermind/i],
-    ['Lillio', /lillio|himama/i], ['Kindoro', /kindoro/i]
+    ['Etsy', /\betsy\b/i], ['Wayfair', /wayfair/i], ["Scholar's Choice", /scholar'?s\s*choice/i], ['Mastermind Toys', /mastermind/i],
+    ['Calendly', /calendly/i], ['Anthropic', /anthropic/i], ['HighLevel', /\b(go)?high\s*level\b/i], ['OpenAI', /openai/i],
+    ['Canva', /\bcanva\b/i], ['Adobe', /\badobe\b/i], ['Zoom', /\bzoom\s*(video|communications)/i], ['GoDaddy', /godaddy/i],
+    ['Wix', /\bwix\.com|\bwix\b/i, 1], ['Squarespace', /squarespace/i], ['Shopify', /shopify/i], ['Mailchimp', /mailchimp/i],
+    ['Meta', /\bmeta\s*platforms|facebook\s*ads/i], ['Lillio', /lillio|himama/i], ['Kindoro', /kindoro/i]
   ];
 
-  const AMT = /(?<![\d.,])(-)?\s?(?:CDN|CAD|C)?\s?\$?\s?(\d{1,3}(?:,\d{3})+|\d+)[.,](\d{2})(?![\d%]|[.,]\d|\s%)/gi;
+  const AMT = /(?<![\d.,])(-)?\s?(?:CDN|CAD|USD|US|CA|C)?\s?\$?\s?(\d{1,3}(?:,\d{3})+|\d+)[.,](\d{2})(?![\d%]|[.,]\d|\s%)/gi;
   const amounts = line => {
     const out = []; let m; AMT.lastIndex = 0;
     while ((m = AMT.exec(line))) out.push((m[1] ? -1 : 1) * parseFloat(m[2].replace(/,/g, '') + '.' + m[3]));
@@ -251,13 +269,14 @@ const ReceiptParser = (() => {
 
   const RX_STRONG = /grand\s*total|order\s*total|invoice\s*total|total\s*(due|paid|payable|charged|amount|sale|purchase|to\s*pay)|amount\s*(due|paid|charged|payable)|balance\s*due|total\s*[àa]\s*payer|montant\s*(total|d[uû])/i;
   const RX_TOTAL = /\btotal\b|\bmontant\b/i;
-  const RX_NOT = /sub\s*-?\s*total|s\/total|total\s*(savings?|saved|discounts?|tax(es)?|gst|hst|pst|items?|qty|quantity|number|units?|before|excl|points|weight|count)|items?\s*(sold|count)|#\s*of\s*items|you\s*saved|savings|before\s*tax|tendered|\bchange\b|\bcash\b|rounding|points|balance\s*(remaining|on\s*card)|card\s*balance|\btip\b|gratuity|shipping|handling|deposit|discount/i;
-  const RX_PAY = /\b(visa|mastercard|master\s*card|m\/c|mc|amex|american\s*express|debit|interac|credit|approved|purchase|payment|paid|charged)\b/i;
+  const RX_AMOUNT = /^\W{0,3}amount\b\s*[:$]?/i;
+  const RX_NOT = /sub\s*-?\s*total|s\/total|total\s*(savings?|saved|discounts?|tax(es)?|gst|hst|pst|items?|qty|quantity|number|units?|before|excl|points|weight|count)|items?\s*(sold|count)|#\s*of\s*items|you\s*saved|savings|before\s*tax|tendered|\bchange\b|\bcash\b|rounding|points|balance\s*(remaining|on\s*card)|card\s*balance|\btip\b|gratuity|shipping|handling|deposit|discount|unit\s*price|\bqty\b|% on\b/i;
+  const RX_PAY = /\b(visa|mastercard|master\s*card|m\/c|mc|amex|american\s*express|debit|interac|credit|approved|purchase|payment|paid|charged|tend)\b/i;
   const RX_TAX = /\b(gst|hst|tps|tvh|pst|qst|tvq|tax|taxes|vat)\b/i;
-  const RX_TAX_NOT = /(gst|hst|tax|tps)\s*(#|no\b|number|reg)|registration|before\s*tax|\bexcl|exempt|tax\s*id|\bbn\b|business\s*number|pre-?tax|tax\s*free|non-?tax|taxable|total\s*before/i;
-  const RX_SUB = /sub\s*-?\s*total|s\/total|total\s*before\s*tax|items?\s*subtotal/i;
+  const RX_TAX_NOT = /(gst|hst|tax|tps)\s*(#|no\b|number|reg|id)|registration|before\s*tax|\bexcl|exempt|tax\s*id|\bbn\b|business\s*number|pre-?tax|tax\s*free|non-?tax|taxable|total\s*before|tax\s*treatment|\d{9}\s*rt/i;
+  const RX_SUB = /sub\s*-?\s*total|s\/total|total\s*before\s*tax|total\s*excl\w*\s*tax|items?\s*subtotal/i;
 
-  // Lines of a receipt, with "label column / number column" OCR splits put back together.
+  // Receipt lines, with "label column / number column" OCR splits put back together.
   function items(lines) {
     const amts = lines.map(amounts);
     const label = lines.map((l, i) => !amts[i].length && hasWord(l));
@@ -284,9 +303,10 @@ const ReceiptParser = (() => {
     its.forEach(it => {
       const t = it.label;
       let s = 0;
-      if (RX_NOT.test(t) || RX_TAX.test(t)) s = -10;
+      if (RX_NOT.test(t) || (RX_TAX.test(t) && !RX_STRONG.test(t))) s = -10;
       else if (RX_STRONG.test(t)) s = 12;
       else if (RX_TOTAL.test(t)) s = 10;
+      else if (RX_AMOUNT.test(t)) s = 8;
       else if (RX_PAY.test(t)) s = 6;
       else if (it.prev && !amounts(it.prev).length && (RX_STRONG.test(it.prev) || RX_TOTAL.test(it.prev)) && !RX_NOT.test(it.prev)) s = 7;
       if (it.weak && s > 0) s -= 2;
@@ -303,7 +323,7 @@ const ReceiptParser = (() => {
   }
 
   function pickTax(its, total) {
-    let found = null, totalTax = null; const vals = [];
+    let totalTax = null; const vals = [];
     its.forEach(it => {
       if (!RX_TAX.test(it.label) || RX_TAX_NOT.test(it.label)) return;
       const v = it.amts[it.amts.length - 1];
@@ -311,9 +331,8 @@ const ReceiptParser = (() => {
       if (/total\s*tax|taxes?\s*total/i.test(it.label)) totalTax = v;
       else if (!vals.includes(v)) vals.push(v);
     });
-    if (totalTax != null) found = totalTax;
-    else if (vals.length) found = Math.round(vals.reduce((a, b) => a + b, 0) * 100) / 100;
-    return found;
+    if (totalTax != null) return totalTax;
+    return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) * 100) / 100 : null;
   }
 
   function pickSub(its) {
@@ -334,11 +353,11 @@ const ReceiptParser = (() => {
       cands.push({ iso: `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`, score: score + (age <= 180 ? 1 : 0) - (age > 730 ? 3 : 0), i, amb, order, age });
     };
     lines.forEach((l, i) => {
-      const ctx = /\b(date|dat[eé]|placed|issued|purchased?|transaction|trans)\b/i.test(l) && !/\b(due|expir\w*|exp|valid|return|ship\w*|deliver\w*|arriv\w*|birth)\b/i.test(l) ? 3 : 0;
+      const ctx = /\b(date|dat[eé]|placed|issued?|purchased?|transaction|trans|payment)\b/i.test(l) && !/\b(due|expir\w*|exp|valid|return|ship\w*|deliver\w*|arriv\w*|birth)\b/i.test(l) ? 3 : 0;
       let m;
       const iso = /(?<!\d)(20\d{2})[-\/.](\d{1,2})[-\/.](\d{1,2})(?!\d)/g;
       while ((m = iso.exec(l))) add(+m[1], +m[2], +m[3], 3 + ctx, i, false, 0);
-      const md = new RegExp(`(?<![a-zà-ÿ])(${MON})\\.?\\s*(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(20\\d{2}|'?\\d{2})(?![\\d:])`, 'giu');
+      const md = new RegExp(`(?<![a-zà-ÿ])(${MON})\\.?\\s*(\\d{1,2})(?:st|nd|rd|th)?(?:,\\s*|\\s+)(20\\d{2}|'?\\d{2})(?![\\d:])`, 'giu');
       while ((m = md.exec(l))) add(yr(m[3].replace("'", '')), MONTHS[m[1].toLowerCase()], +m[2], 3 + ctx, i, false, 0);
       const dm = new RegExp(`(?<!\\d)(\\d{1,2})(?:st|nd|rd|th)?[\\s\\-\\/.]*(${MON})(?![a-zà-ÿ])\\.?[\\s\\-\\/.,]*(20\\d{2}|\\d{2})(?![\\d:])`, 'giu');
       while ((m = dm.exec(l))) add(yr(m[3]), MONTHS[m[2].toLowerCase()], +m[1], 3 + ctx, i, false, 0);
@@ -346,9 +365,9 @@ const ReceiptParser = (() => {
       while ((m = num.exec(l))) {
         const a = +m[1], b = +m[3], c = m[4], y = yr(c);
         const before = cands.length;
-        add(y, a, b, 2 + ctx, i, false, 1);                       // month/day/year (most Canadian tills)
-        add(y, b, a, 2 + ctx, i, false, 2);                       // day/month/year
-        if (c.length === 2) add(2000 + a, b, +c, 2 + ctx, i, false, 3);   // year/month/day
+        add(y, a, b, 2 + ctx, i, false, 1);                               // month/day/year (most tills)
+        add(y, b, a, 2 + ctx, i, false, 2);                               // day/month/year
+        if (c.length === 2) add(2000 + a, b, +c, 2 + ctx, i, false, 3);   // year/month/day (Moneris: 26/10/30)
         const mine = cands.slice(before);
         const recent = mine.filter(x => x.age <= 180);
         const keep = recent.length ? recent : mine;
@@ -365,25 +384,46 @@ const ReceiptParser = (() => {
   }
 
   const titleCase = s => s.toLowerCase().replace(/(^|[\s\-'&(])([a-zà-ÿ])/g, (m, p, c) => p + c.toUpperCase());
+  const SUFFIX = /^(.{2,48}?)[,\s]+(llc|l\.l\.c\.|inc\.?|incorporated|ltd\.?|limited|pbc|corp\.?|corporation|co\.|gmbh|llp|ulc|plc|s\.a\.)(?=\s|$|[,.])/i;
+  const OWN = /tiny\s*stars|2867766/i;
 
   function pickSupplier(lines, saved) {
     const head = lines.slice(0, 8).join('\n'), top = lines.slice(0, 15).join('\n'), all = lines.join('\n');
     let best = null;
-    const consider = (name, re, text, bonus) => {
+    const consider = (name, re, text) => {
       const m = re.exec(text);
-      if (m && (!best || m.index - bonus < best.pos)) best = { name, pos: m.index - bonus };
+      if (m && (!best || m.index < best.pos)) best = { name, pos: m.index };
     };
     for (const name of saved || []) {
       const re = new RegExp('(?<![a-z0-9])' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*') + '(?![a-z0-9])', 'i');
-      consider(name, re, top, 0);
+      consider(name, re, top);
     }
-    for (const [name, re, topOnly] of KNOWN) consider(name, re, topOnly ? head : all, 0);
+    for (const [name, re, topOnly] of KNOWN) consider(name, re, topOnly ? head : all);
     if (best) return { value: best.name, conf: 'known' };
+    // Company names ("Calendly LLC", "Anthropic, PBC"), skipping the "Bill to" side of invoices.
+    let billTo = -1;
+    for (let i = 0; i < Math.min(lines.length, 30); i++) {
+      const segs = lines[i].split(/\s{3,}/);
+      segs.forEach((seg, k) => {
+        if (best) return;
+        if (/\b(bill(ed)?|ship(ped)?|sold|invoice)\s*to\b/i.test(seg)) { billTo = i; return; }
+        if (billTo >= 0 && k > 0) return;
+        const m = SUFFIX.exec(seg.replace(/@\S+/, '').trim());
+        if (m && !OWN.test(m[1]) && /[a-z]{2,}/i.test(m[1])) best = { name: m[1].replace(/[,\s]+$/, '').trim(), pos: i };
+      });
+      if (best) break;
+    }
+    if (best) {
+      let n = best.name;
+      if (n === n.toUpperCase()) n = titleCase(n);
+      return { value: n, conf: 'guess' };
+    }
     const SKIP = /receipt|invoice|welcome|thank|store\s*#|\btel\b|phone|www|http|@|address|order|customer|cashier|\bdate\b|\btime\b|transaction|copy|merchant|terminal|approved|^\W*$/i;
     for (const l of lines.slice(0, 8)) {
-      const letters = (l.match(/[a-zà-ÿ]/gi) || []).length;
-      if (letters < 3 || letters / l.replace(/\s/g, '').length < 0.6 || SKIP.test(l) || l.length > 40) continue;
-      let name = l.replace(/\b(store|str|#)\s*\d+.*$/i, '').replace(/[#*|_~=]+/g, ' ').replace(/\s+\d+\s*$/, '').trim();
+      const s = l.split(/\s{3,}/)[0];
+      const letters = (s.match(/[a-zà-ÿ]/gi) || []).length;
+      if (letters < 3 || letters / s.replace(/\s/g, '').length < 0.6 || SKIP.test(s) || OWN.test(s) || s.length > 40) continue;
+      let name = s.replace(/\b(store|str|#)\s*\d+.*$/i, '').replace(/[#*|_~=]+/g, ' ').replace(/\s+\d+\s*$/, '').trim();
       if (name.length < 3) continue;
       if (name === name.toUpperCase()) name = titleCase(name);
       return { value: name, conf: 'guess' };
@@ -391,10 +431,24 @@ const ReceiptParser = (() => {
     return { value: '', conf: 'missing' };
   }
 
+  // US dollars? Look at the lines that carry the total first, then the whole document.
+  function pickCurrency(lines, total) {
+    const usd = /\bUSD\b|US\s?\$|U\.S\.\s*dollars?/i, cad = /\bCAD\b|\bCDN\b|CA\s?\$|\bC\$/i;
+    if (total != null) {
+      const t = total.toFixed(2), t2 = t.replace('.', ',');
+      const hits = lines.filter(l => l.includes(t) || l.includes(t2));
+      if (hits.some(l => usd.test(l))) return 'USD';
+      if (hits.some(l => cad.test(l))) return 'CAD';
+    }
+    const all = lines.join('\n');
+    return usd.test(all) && !cad.test(all) ? 'USD' : 'CAD';
+  }
+
   function parse(text, opts = {}) {
     const today = opts.today ? new Date(opts.today + 'T12:00:00') : new Date();
-    const lines = String(text || '').replace(/ /g, ' ').split(/\r?\n/).map(s => s.replace(/[ \t]+/g, ' ').trim()).filter(Boolean);
-    const its = items(lines);
+    const lines = String(text || '').replace(/ /g, ' ').split(/\r?\n/).map(s => s.replace(/\t/g, '   ').replace(/[ ]+$/g, '').replace(/^\s+/, '')).filter(Boolean);
+    const flat = lines.map(s => s.replace(/\s+/g, ' '));
+    const its = items(flat);
     const total = pickTotal(its);
     const sub = pickSub(its);
     let tax = pickTax(its, total.value);
@@ -404,14 +458,42 @@ const ReceiptParser = (() => {
       if (total.value != null && Math.abs(sum - total.value) <= 0.02) total.conf = 'ok';
       else if (total.conf !== 'ok' && its.some(it => it.amts.includes(sum))) { total.value = sum; total.conf = 'ok'; }
     }
+    // "Total excluding tax" on an invoice: the tax is whatever the total adds on top.
+    if (tax == null && total.value != null) {
+      const excl = its.filter(it => /total\s*excl\w*\s*(of\s*)?tax/i.test(it.label) && it.amts.length).map(it => it.amts[it.amts.length - 1])[0];
+      if (excl != null && excl < total.value && total.value - excl < total.value * 0.25) tax = Math.round((total.value - excl) * 100) / 100;
+    }
     if (tax != null && total.value != null && tax >= total.value) tax = null;
-    const date = pickDate(lines, today);
+    const date = pickDate(flat, today);
     const supplier = pickSupplier(lines, opts.suppliers);
-    return { date: date.value, supplier: supplier.value, total: total.value, tax, subtotal: sub,
+    const currency = pickCurrency(flat, total.value);
+    return { date: date.value, supplier: supplier.value, total: total.value, tax, subtotal: sub, currency,
              conf: { date: date.conf, supplier: supplier.conf, total: total.conf } };
   }
 
-  return { parse, knownNames: KNOWN.map(k => k[0]) };
+  // Lines from a PDF's text layer (pdf.js text items), so digital invoices read exactly.
+  function linesFromItems(list) {
+    const rows = [];
+    for (const it of list) {
+      if (!it.str || !it.str.trim()) continue;
+      const x = it.transform[4], y = it.transform[5], h = Math.abs(it.transform[3]) || it.height || 8;
+      let row = rows.find(r => Math.abs(r.y - y) <= Math.max(2, h * 0.35));
+      if (!row) rows.push(row = { y, h, parts: [] });
+      row.parts.push({ x, w: it.width || 0, s: it.str });
+    }
+    rows.sort((a, b) => b.y - a.y);
+    return rows.map(r => {
+      r.parts.sort((a, b) => a.x - b.x);
+      let out = '', end = null;
+      for (const p of r.parts) {
+        if (end !== null) out += (p.x - end > r.h * 1.5) ? '   ' : (p.x - end > r.h * 0.15 ? ' ' : '');
+        out += p.s; end = p.x + p.w;
+      }
+      return out.replace(/\s+$/, '');
+    });
+  }
+
+  return { parse, linesFromItems, knownNames: KNOWN.map(k => k[0]) };
 })();
 if (typeof module !== 'undefined') module.exports = ReceiptParser;
 // ==== RECEIPT PARSER END ====
@@ -421,7 +503,7 @@ if (typeof module !== 'undefined') module.exports = ReceiptParser;
 (() => {
 const LOGO = document.querySelector('.bar .mark').src;
 const $ = s => document.querySelector(s);
-const LS_SHEET = 'tsr.sheet.v1', LS_SUP = 'tsr.suppliers.v1';
+const LS_SHEET = 'tsr.sheet.v2', LS_OLD = 'tsr.sheet.v1', LS_SUP = 'tsr.suppliers.v1';
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -434,14 +516,31 @@ const num = v => { if (v == null || v === '') return null; const n = parseFloat(
 const money = v => v == null ? '' : (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const plain = v => v == null ? '' : v.toFixed(2);
 const uid = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function fresh(prev) {
   return { rows: [], submittedBy: prev ? prev.submittedBy : 'Tiny Stars Canada', defDesc: prev ? prev.defDesc : 'Daycare',
-           dateSubmitted: todayISO(), splitTax: prev ? prev.splitTax : false, attach: prev ? prev.attach : true, batch: '', folderUrl: '' };
+           dateSubmitted: todayISO(), splitTax: prev ? prev.splitTax : false, attach: prev ? prev.attach !== false : true,
+           splitScans: prev ? prev.splitScans !== false : true, batch: '', folderUrl: '' };
 }
-let S = store.get(LS_SHEET, null) || fresh();
-S.rows.forEach(r => { if (r.status === 'reading') { r.status = 'error'; r.error = 'The page was closed before this receipt was read. Remove it and add the receipt again.'; } });
-const FILES = new Map(), IMGS = new Map();
+function load() {
+  let s = store.get(LS_SHEET, null);
+  if (!s) {
+    const old = store.get(LS_OLD, null);
+    if (old) {   // sheet from the first version of the app
+      s = Object.assign(fresh(old), old);
+      s.rows = (old.rows || []).map(r => Object.assign({}, r, {
+        src: { name: r.name || '', key: '', kind: r.kind === 'manual' ? 'manual' : r.kind === 'pdf' ? 'digital' : 'photo' },
+        fileExt: r.kind === 'pdf' ? 'pdf' : 'jpg', driveName: '' }));
+    }
+  }
+  s = s || fresh();
+  if (s.splitScans === undefined) s.splitScans = true;
+  s.rows.forEach(r => { if (['reading', 'waiting'].includes(r.status)) { r.status = 'error'; r.error = 'The page was closed before this receipt was read. Remove it and add the receipt again.'; } });
+  return s;
+}
+let S = load();
+const FILES = new Map(), PDFS = new Map(), IMGS = new Map();
 const save = () => store.set(LS_SHEET, S);
 const rowById = id => S.rows.find(r => r.id === id);
 const savedSuppliers = () => store.get(LS_SUP, []);
@@ -454,126 +553,390 @@ function server(fn, arg) {
   return Promise.reject(new Error('Not connected to Google. Open this page from its web app link.'));
 }
 const friendly = e => String((e && e.message) || e || 'Something went wrong').replace(/^(Exception|Error):\s*/, '');
+async function retry(fn, tries = 3) {
+  for (let i = 1; ; i++) { try { return await fn(); } catch (e) { if (i >= tries) throw e; await sleep(1500 * i); } }
+}
+
+/* ---------- the PDF reader (pdf.js, loaded only when a PDF is added) ---------- */
+const PDFJS = '6.2.108';
+const PDFJS_BASES = [`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS}/legacy/build/`, `https://unpkg.com/pdfjs-dist@${PDFJS}/legacy/build/`];
+let pdfjsReady = null;
+function pdfjs() {
+  if (pdfjsReady) return pdfjsReady;
+  pdfjsReady = (async () => {
+    for (const base of window.__pdfjsBases || PDFJS_BASES) {
+      try {
+        const lib = await import(base + 'pdf.min.mjs');
+        lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';   // pdf.js wraps a CDN worker itself, or reads in the page if it must
+        return lib;
+      } catch (e) { /* try the next copy */ }
+    }
+    pdfjsReady = null;
+    throw new Error('The PDF reader could not be loaded. Check the internet connection and try again.');
+  })();
+  return pdfjsReady;
+}
+async function openPdf(key, getBytes) {
+  if (!PDFS.has(key)) PDFS.set(key, (async () => (await pdfjs()).getDocument({ data: await getBytes(), isEvalSupported: false }).promise)());
+  return PDFS.get(key);
+}
+function closePdf(key) {
+  const p = PDFS.get(key); PDFS.delete(key);
+  if (p) p.then(d => d.destroy()).catch(() => {});
+}
+// Where the photos sit on a page (to crop a scanned receipt out of its A4 page).
+async function pageImages(page, lib) {
+  const ops = await page.getOperatorList(), O = lib.OPS, out = [], stack = [];
+  let m = [1, 0, 0, 1, 0, 0];
+  const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+  for (let i = 0; i < ops.fnArray.length; i++) {
+    const fn = ops.fnArray[i], args = ops.argsArray[i];
+    if (fn === O.save) stack.push(m);
+    else if (fn === O.restore) m = stack.pop() || [1, 0, 0, 1, 0, 0];
+    else if (fn === O.transform) m = mul(m, args);
+    else if (fn === O.paintImageXObject || fn === O.paintInlineImageXObject || fn === O.paintImageXObjectRepeat) {
+      const pts = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]);
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      const px = Array.isArray(args) && typeof args[1] === 'number' ? Math.max(args[1], args[2] || 0) : 0;
+      out.push({ x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), px });
+    }
+  }
+  return out.map(r => Object.assign(r, { area: (r.x1 - r.x0) * (r.y1 - r.y0) })).sort((a, b) => b.area - a.area);
+}
+async function pdfFacts(doc) {
+  const lib = await pdfjs(), n = Math.min(doc.numPages, 3);
+  let chars = 0, scanned = 0;
+  for (let p = 1; p <= n; p++) {
+    const page = await doc.getPage(p), vp = page.getViewport({ scale: 1 });
+    const text = ReceiptParser.linesFromItems((await page.getTextContent()).items).join(' ');
+    const c = (text.match(/[a-z0-9]/gi) || []).length; chars += c;
+    const big = (await pageImages(page, lib))[0];
+    if (big && (big.area > 0.12 * vp.width * vp.height || big.y1 - big.y0 > 0.5 * vp.height) && c < 400) scanned++;
+  }
+  return { digital: chars / n >= 60 && scanned < n, pages: doc.numPages };
+}
+async function pdfText(doc, max = 10) {
+  const out = [];
+  for (let p = 1; p <= Math.min(doc.numPages, max); p++) out.push(ReceiptParser.linesFromItems((await (await doc.getPage(p)).getTextContent()).items).join('\n'));
+  return out.join('\n\n');
+}
+// Draw one page: a scanned page is cropped to its photo at the photo's own resolution.
+async function renderPage(doc, p, crop) {
+  const lib = await pdfjs(), page = await doc.getPage(p), base = page.getViewport({ scale: 1 });
+  let rect = null, scale = 2;
+  if (crop) {
+    const big = (await pageImages(page, lib))[0];
+    if (big && big.area > 0.05 * base.width * base.height) {
+      rect = big;
+      const longPts = Math.max(big.x1 - big.x0, big.y1 - big.y0);
+      scale = big.px ? Math.max(2, Math.min(7, big.px / longPts)) : 4;
+    }
+  }
+  const rw = rect ? rect.x1 - rect.x0 : base.width, rh = rect ? rect.y1 - rect.y0 : base.height;
+  scale = Math.max(1, Math.min(scale, Math.sqrt(12e6 / (rw * rh)), 5200 / Math.max(rw, rh)));
+  const vp = page.getViewport({ scale });
+  let left = 0, top = 0, w = Math.ceil(vp.width), h = Math.ceil(vp.height);
+  if (rect) {
+    const [ax, ay] = vp.convertToViewportPoint(rect.x0, rect.y0), [bx, by] = vp.convertToViewportPoint(rect.x1, rect.y1);
+    left = Math.max(0, Math.floor(Math.min(ax, bx))); top = Math.max(0, Math.floor(Math.min(ay, by)));
+    w = Math.min(Math.ceil(Math.abs(bx - ax)), Math.ceil(vp.width) - left); h = Math.min(Math.ceil(Math.abs(by - ay)), Math.ceil(vp.height) - top);
+  }
+  const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: g, viewport: vp, transform: [1, 0, 0, 1, -left, -top] }).promise;
+  page.cleanup();
+  return c;
+}
+
+/* ---------- pictures: always small enough for Drive to read (under 2 MB) ---------- */
+const MAX_JPEG = 1.9e6;
+function b64Bytes(dataUrl) { return Math.floor((dataUrl.length - dataUrl.indexOf(',') - 1) * 3 / 4); }
+function canvasToJpeg(src, maxBytes = MAX_JPEG, maxLong = 4200, maxPixels = 12e6) {
+  let k = Math.min(1, maxLong / Math.max(src.width, src.height), Math.sqrt(maxPixels / (src.width * src.height)));
+  for (let tries = 0; tries < 8; tries++) {
+    const w = Math.max(1, Math.round(src.width * k)), h = Math.max(1, Math.round(src.height * k));
+    let c = src;
+    if (w !== src.width || h !== src.height) {
+      c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h);
+    }
+    for (const q of [0.88, 0.8, 0.72, 0.64]) {
+      const out = c.toDataURL('image/jpeg', q);
+      if (b64Bytes(out) <= maxBytes) { if (c !== src) c.width = c.height = 0; return out; }
+    }
+    if (c !== src) c.width = c.height = 0;
+    k *= 0.8;
+  }
+  throw new Error('This picture could not be made small enough to read.');
+}
+function decodeImage(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0);
+      URL.revokeObjectURL(url); res(c);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error(/heic|heif/i.test(file.type + file.name)
+      ? 'This photo is in HEIC format, which can\'t be read here. Please save it as JPG (or share it from Photos) and add it again.'
+      : 'This picture could not be opened.')); };
+    img.src = url;
+  });
+}
+const fileB64 = f => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = () => rej(fr.error); fr.readAsDataURL(f); });
+const b64ToBytes = b => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
 
 /* ---------- adding receipts ---------- */
 const queue = []; let active = 0;
 function pump() {
   while (active < 3 && queue.length) {
     const id = queue.shift(); active++;
-    processRow(id).finally(() => { active--; pump(); });
+    processRow(id).finally(() => { active--; progress(); pump(); });
   }
+  progress();
+}
+function progress() {
+  const busy = S.rows.filter(r => ['waiting', 'reading'].includes(r.status)).length;
+  if (busy) note(`Reading receipts… ${S.rows.length - busy} of ${S.rows.length} done. You can keep working while this finishes.`, false, 'info');
+  else if ($('#note').classList.contains('info')) note('');
 }
 function batchName() {
   const d = new Date();
-  return `${todayISO()} ${p2(d.getHours())}.${p2(d.getMinutes())} – ${(S.submittedBy || 'Receipts').slice(0, 40)}`;
+  return `Reimbursement ${todayISO()} ${p2(d.getHours())}.${p2(d.getMinutes())} – ${(S.submittedBy || 'Receipts').slice(0, 40)}`;
 }
 function newRow(o) {
-  return Object.assign({ id: uid(), name: '', kind: 'manual', status: 'done', error: '', fileId: '', fileUrl: '', text: '',
-    parsed: null, date: '', supplier: '', desc: S.defDesc, budget: '', amount: null, tax: null, edited: {}, flags: {} }, o);
+  return Object.assign({ id: uid(), src: { name: '', key: '', kind: 'manual' }, status: 'done', error: '', fileId: '', fileUrl: '', fileExt: '',
+    driveName: '', text: '', parsed: null, fx: null, date: '', supplier: '', desc: S.defDesc, budget: '', amount: null, tax: null, edited: {}, flags: {} }, o);
 }
+const isPdf = f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
+const fileKey = f => `${f.name}|${f.size}|${f.lastModified}`;
 function addFiles(list) {
-  const files = [...list].filter(f => /^image\//.test(f.type) || /pdf$/i.test(f.type) || /\.(jpe?g|png|gif|webp|heic|heif|pdf)$/i.test(f.name));
+  const files = [...list].filter(f => /^image\//.test(f.type) || isPdf(f) || /\.(jpe?g|png|gif|webp|heic|heif)$/i.test(f.name));
   if (!files.length) { note('Those files are not photos or PDFs.', true); return; }
   if (!S.batch) S.batch = batchName();
+  const dup = [];
   for (const f of files) {
-    const row = newRow({ name: f.name, kind: (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) ? 'pdf' : 'image', status: 'reading' });
-    S.rows.push(row); FILES.set(row.id, f); queue.push(row.id);
+    const key = fileKey(f);
+    if (S.rows.some(r => r.src.key === key)) { dup.push(f.name); continue; }
+    FILES.set(key, f);
+    const row = newRow({ src: { name: f.name, key, kind: isPdf(f) ? 'pdf' : 'photo', size: f.size }, status: 'waiting' });
+    S.rows.push(row); queue.push(row.id);
   }
-  note('');
+  note(dup.length ? `Already on this sheet, so not added again: ${dup.join(', ')}` : '');
   save(); renderAll(); pump();
 }
-function shrinkImage(file) {
-  return new Promise((res, rej) => {
-    const url = URL.createObjectURL(file), img = new Image();
-    img.onload = () => {
-      try {
-        const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
-        const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
-        const c = document.createElement('canvas'); c.width = w; c.height = h;
-        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
-        let q = 0.85, out = c.toDataURL('image/jpeg', q);
-        while (out.length > 2.6e6 && q > 0.45) { q -= 0.1; out = c.toDataURL('image/jpeg', q); }   // Drive reads files up to 2 MB
-        URL.revokeObjectURL(url); res(out);
-      } catch (e) { URL.revokeObjectURL(url); rej(e); }
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('decode')); };
-    img.src = url;
-  });
-}
-const fileB64 = f => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = () => rej(fr.error); fr.readAsDataURL(f); });
 
 async function processRow(id) {
-  const row = rowById(id), file = FILES.get(id);
-  if (!row || !file) return;
+  const row = rowById(id);
+  if (!row) return;
   row.status = 'reading'; row.error = ''; renderRow(id);
   try {
-    let data, type = file.type || (row.kind === 'pdf' ? 'application/pdf' : 'image/jpeg'), name = file.name;
-    if (row.kind === 'image') {
-      const small = await shrinkImage(file).catch(() => null);
-      if (small) { IMGS.set(id, small); data = small.split(',')[1]; type = 'image/jpeg'; name = name.replace(/\.[^.]+$/, '') + '.jpg'; renderRow(id); renderPreview(); }
-      else { if (/heic|heif/i.test(type + name)) throw new Error('This photo is in HEIC format, which can\'t be read here. Please save it as JPG (or share it from Photos) and add it again.'); data = await fileB64(file); }
-    } else data = await fileB64(file);
-    const index = S.rows.findIndex(r => r.id === id) + 1;
-    const res = await server('readReceipt', { name, type, data, batch: S.batch, index });
-    const r = rowById(id); if (!r) return;
-    r.fileId = res.fileId; r.fileUrl = res.url; if (res.folderUrl) S.folderUrl = res.folderUrl;
-    r.text = res.text || '';
-    applyParsed(r, ReceiptParser.parse(r.text, { suppliers: savedSuppliers(), today: todayISO() }));
-    if (res.error || !r.text.trim()) { r.status = 'error'; r.error = 'Couldn\'t read the text on this receipt' + (res.error ? ' (' + res.error + ')' : '') + '. Please type the details in.'; }
-    else r.status = needsCheck(r) ? 'check' : 'done';
-    FILES.delete(id);
-    if (!IMGS.has(id) && r.fileId) loadImage(id);
+    if (row.src.kind === 'pdf') await expandPdf(row);
+    else if (row.src.kind === 'photo') await readPhoto(row);
+    else if (row.src.kind === 'scan') await readScan(row);
+    else if (row.src.kind === 'digital') await readDigital(row);
   } catch (e) {
     const r = rowById(id); if (r) { r.status = 'error'; r.error = friendly(e); }
   }
-  save(); renderRow(id); renderPreview();
+  save(); renderRow(id); renderPreview(); releaseFiles();
+}
+// Free big files once nothing waits on them any more.
+function releaseFiles() {
+  for (const key of [...FILES.keys()]) {
+    if (S.rows.some(r => r.src.key === key && (['waiting', 'reading'].includes(r.status) || (r.status === 'error' && !r.fileId)))) continue;
+    FILES.delete(key); closePdf(key);
+  }
+}
+async function expandPdf(row) {
+  const file = FILES.get(row.src.key);
+  if (!file) throw new Error('Please add this PDF again.');
+  const doc = await openPdf(row.src.key, async () => new Uint8Array(await file.arrayBuffer()));
+  const facts = await pdfFacts(doc);
+  if (facts.digital) { row.src.kind = 'digital'; row.src.pages = facts.pages; return readDigital(row); }
+  if (facts.pages === 1 || !S.splitScans) { row.src.kind = 'scan'; row.src.pages = facts.pages; row.src.page = facts.pages === 1 ? 1 : 0; return readScan(row); }
+  // One row per page, in page order, where the PDF was.
+  const at = S.rows.indexOf(row);
+  const rows = [];
+  for (let p = 1; p <= facts.pages; p++) rows.push(newRow({ src: Object.assign({}, row.src, { kind: 'scan', page: p, pages: facts.pages }), status: 'waiting' }));
+  S.rows.splice(at, 1, ...rows);
+  queue.unshift(...rows.map(r => r.id));
+  save(); renderRows(); renderPreview();
+}
+async function readPhoto(row) {
+  const file = FILES.get(row.src.key);
+  if (!file) throw new Error('Please add this photo again.');
+  const canvas = await decodeImage(file);
+  const jpg = canvasToJpeg(canvas); canvas.width = canvas.height = 0;
+  IMGS.set(row.id, [jpg]); renderRow(row.id); renderPreview();
+  const res = await retry(() => server('readReceipt', { batch: S.batch, name: row.src.name.replace(/\.[^.]+$/, '') + '.jpg', type: 'image/jpeg', data: jpg.split(',')[1], ocr: true }));
+  await finish(row, res, res.text);
+}
+async function readScan(row) {
+  const file = FILES.get(row.src.key);
+  if (!file) throw new Error('Please add this PDF again.');
+  const doc = await openPdf(row.src.key, async () => new Uint8Array(await file.arrayBuffer()));
+  const pages = row.src.page ? [row.src.page] : Array.from({ length: Math.min(doc.numPages, 8) }, (_, i) => i + 1);
+  const jpgs = [];
+  for (const p of pages) { const c = await renderPage(doc, p, true); jpgs.push(canvasToJpeg(c)); c.width = c.height = 0; }
+  IMGS.set(row.id, jpgs); renderRow(row.id); renderPreview();
+  const base = row.src.name.replace(/\.pdf$/i, '');
+  let res, text;
+  if (jpgs.length === 1) {
+    const name = row.src.pages > 1 ? `${base} - page ${row.src.page}.jpg` : `${base}.jpg`;
+    res = await retry(() => server('readReceipt', { batch: S.batch, name, type: 'image/jpeg', data: jpgs[0].split(',')[1], ocr: true }));
+    text = res.text;
+  } else {   // one receipt over several pages: keep the PDF, read each page
+    const texts = [];
+    for (const j of jpgs) texts.push(await retry(() => server('ocrImage', { type: 'image/jpeg', data: j.split(',')[1] })));
+    text = texts.join('\n\n');
+    res = await saveOriginal(row, file, text);
+  }
+  await finish(row, res, text);
+}
+async function readDigital(row) {
+  const file = FILES.get(row.src.key);
+  if (!file) throw new Error('Please add this PDF again.');
+  const doc = await openPdf(row.src.key, async () => new Uint8Array(await file.arrayBuffer()));
+  const text = await pdfText(doc);
+  const jpgs = [];
+  for (let p = 1; p <= Math.min(doc.numPages, 6); p++) { const c = await renderPage(doc, p, false); jpgs.push(canvasToJpeg(c, 1.2e6, 2400)); c.width = c.height = 0; }
+  IMGS.set(row.id, jpgs); renderRow(row.id); renderPreview();
+  const res = await saveOriginal(row, file, text);
+  await finish(row, res, text);
+}
+// Keep the PDF itself in Drive (Google's limit for one upload is about 35 MB, so huge files keep page 1 as a picture).
+async function saveOriginal(row, file, text) {
+  if (file.size <= 18e6) return retry(() => fileB64(file).then(data => server('readReceipt', { batch: S.batch, name: file.name, type: 'application/pdf', data, ocr: false, text })));
+  const j = (IMGS.get(row.id) || [])[0];
+  return retry(() => server('readReceipt', { batch: S.batch, name: file.name.replace(/\.pdf$/i, '') + ' - page 1.jpg', type: 'image/jpeg', data: j.split(',')[1], ocr: false, text }));
+}
+async function finish(row, res, text) {
+  const r = rowById(row.id); if (!r) return;
+  r.fileId = res.fileId; r.fileUrl = res.url; r.fileExt = res.ext || 'jpg'; r.driveName = res.name || '';
+  if (res.folderUrl) S.folderUrl = res.folderUrl;
+  r.text = text || '';
+  const p = ReceiptParser.parse(r.text, { suppliers: savedSuppliers(), today: todayISO() });
+  applyParsed(r, p);
+  if (p.currency === 'USD' && p.total != null) await applyFx(r);
+  if (!r.text.trim()) { r.status = 'error'; r.error = 'No writing could be read on this receipt' + (res.error ? ' (' + res.error + ')' : '') + '. Please type the details in.'; }
+  else r.status = needsCheck(r) ? 'check' : 'done';
+  tidySoon();
 }
 function applyParsed(r, p) {
-  r.parsed = { total: p.total, tax: p.tax };
+  r.parsed = { total: p.total, tax: p.tax, currency: p.currency };
   if (!r.edited.date) r.date = p.date || '';
   if (!r.edited.supplier) r.supplier = p.supplier || '';
   if (!r.edited.amount && !r.edited.tax) setMoney(r);
   r.flags = { date: p.conf.date !== 'ok', supplier: p.conf.supplier !== 'known', amount: p.conf.total !== 'ok' };
 }
+async function applyFx(r) {
+  try {
+    const fx = await retry(() => server('fxRate', r.date || todayISO()), 2);
+    if (!fx || !fx.rate) throw new Error('no rate');
+    r.fx = { rate: fx.rate, on: fx.date, usd: r.parsed.total };
+    if (!r.edited.desc && r.desc === S.defDesc) r.desc = `${S.defDesc} (US$${r.parsed.total.toFixed(2)})`;
+  } catch (e) {
+    r.fx = { rate: null, usd: r.parsed.total };
+  }
+  if (!r.edited.amount && !r.edited.tax) setMoney(r);
+  r.flags.amount = true;   // always worth a look against the card statement
+}
 function setMoney(r) {
-  const t = r.parsed && r.parsed.total, x = r.parsed && r.parsed.tax;
+  let t = r.parsed && r.parsed.total, x = r.parsed && r.parsed.tax;
   if (t == null) { r.amount = null; r.tax = null; return; }
+  if (r.fx && r.fx.rate) { t = r2(t * r.fx.rate); if (x != null) x = r2(x * r.fx.rate); }
   if (S.splitTax && x > 0 && x < t) { r.amount = r2(t - x); r.tax = x; } else { r.amount = t; r.tax = null; }
 }
 const needsCheck = r => !!(r.flags.date || r.flags.supplier || r.flags.amount);
 const rowTotal = r => (r.amount == null && r.tax == null) ? null : r2((r.amount || 0) + (r.tax || 0));
 
-async function loadImage(id) {
-  const r = rowById(id); if (!r || !r.fileId || IMGS.has(id)) return;
-  IMGS.set(id, '');   // loading
+// Pictures for a row after a reload: fetch the saved receipt back from Drive.
+const imgLoads = new Map();
+function loadImages(id) {
+  const r = rowById(id); if (!r || !r.fileId) return Promise.resolve();
+  if (IMGS.has(id)) return Promise.resolve();
+  if (imgLoads.has(id)) return imgLoads.get(id);
+  const job = (async () => {
+    try {
+      const f = await server('receiptFile', r.fileId);
+      if (!f || !f.data) { IMGS.set(id, []); return; }
+      if (/pdf/i.test(f.type)) {
+        const key = 'drive:' + r.fileId;
+        const doc = await openPdf(key, async () => b64ToBytes(f.data));
+        const jpgs = [];
+        const scan = r.src.kind === 'scan';
+        const pages = scan && r.src.page ? [r.src.page] : Array.from({ length: Math.min(doc.numPages, 6) }, (_, i) => i + 1);
+        for (const p of pages) { const c = await renderPage(doc, p, scan); jpgs.push(canvasToJpeg(c, 1.2e6, 2400)); c.width = c.height = 0; }
+        closePdf(key);
+        IMGS.set(id, jpgs);
+      } else IMGS.set(id, [`data:${f.type};base64,${f.data}`]);
+    } catch (e) { IMGS.set(id, []); }
+    renderRow(id); renderPreview();
+  })().finally(() => imgLoads.delete(id));
+  imgLoads.set(id, job);
+  return job;
+}
+
+/* ---------- keeping the Drive folder tidy ---------- */
+let tidyTimer = 0;
+function tidySoon() { clearTimeout(tidyTimer); tidyTimer = setTimeout(tidy, 2500); }
+function driveName(r, i) {
+  const clean = s => String(s || '').replace(/[\\/:*?"<>|#]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const t = rowTotal(r);
+  const parts = [p2(i + 1), r.date || 'no date', clean(r.supplier).slice(0, 40) || 'Receipt'];
+  if (t != null) parts.push(money(t));
+  return parts.join(' - ') + '.' + (r.fileExt || 'jpg');
+}
+async function tidy() {
+  const list = [];
+  S.rows.forEach((r, i) => { if (r.fileId && !['waiting', 'reading'].includes(r.status)) { const n = driveName(r, i); if (n !== r.driveName) list.push({ id: r.fileId, name: n }); } });
+  if (!list.length) return;
   try {
-    const img = await server('receiptImage', r.fileId);
-    if (img && img.data) IMGS.set(id, `data:${img.type};base64,${img.data}`); else IMGS.delete(id);
-  } catch (e) { IMGS.delete(id); }
-  renderRow(id); renderPreview();
+    await server('organize', list);
+    list.forEach(x => { const r = S.rows.find(y => y.fileId === x.id); if (r) r.driveName = x.name; });
+    save();
+  } catch (e) { /* tried again on the next change */ }
 }
 
 /* ---------- the editor ---------- */
-function note(msg, err) { const n = $('#note'); n.textContent = msg || ''; n.className = 'note' + (msg ? ' show' : '') + (err ? ' err' : ''); }
-
+function note(msg, err, kind) { const n = $('#note'); n.textContent = msg || ''; n.className = 'note' + (msg ? ' show' : '') + (err ? ' err' : '') + (kind ? ' ' + kind : ''); }
+function checkNote() {
+  if (S.rows.some(r => ['waiting', 'reading'].includes(r.status))) return progress();
+  if ($('#note').classList.contains('err') || /Already on this sheet/.test($('#note').textContent)) return;
+  const n = S.rows.filter(r => r.status === 'error' || (r.status !== 'reading' && needsCheck(r))).length;
+  note(n ? `${n} receipt${n > 1 ? 's need' : ' needs'} a quick look: the yellow boxes are guesses. Tap a receipt picture to see it big.` : '');
+}
 function chip(r) {
+  if (r.status === 'waiting') return '<span class="chip reading">Waiting…</span>';
   if (r.status === 'reading') return '<span class="chip reading"><span class="spin"></span>Reading…</span>';
   if (r.status === 'error') return '<span class="chip error">Needs you</span>';
-  if (r.kind === 'manual') return '<span class="chip">Typed in</span>';
+  if (r.src.kind === 'manual') return '<span class="chip">Typed in</span>';
   if (needsCheck(r)) return '<span class="chip check">Please check</span>';
   return '<span class="chip done">Read ✓</span>';
 }
+function srcLine(r) {
+  const k = r.src.kind;
+  if (k === 'digital') return 'Digital invoice: text read straight from the PDF' + (r.src.pages > 1 ? ` (${r.src.pages} pages)` : '');
+  if (k === 'scan') return r.src.page && r.src.pages > 1 ? `Scanned PDF, page ${r.src.page} of ${r.src.pages}` : 'Scanned PDF';
+  if (k === 'pdf') return 'PDF';
+  if (k === 'photo') return 'Photo';
+  return '';
+}
 function rowHTML(r, i) {
-  const img = IMGS.get(r.id);
-  const thumb = img ? `<img src="${img}" alt="">` : r.status === 'reading' ? '<span class="spin"></span>' :
-    r.kind === 'manual' ? 'No receipt' : r.kind === 'pdf' ? 'PDF' : 'Photo';
+  const img = (IMGS.get(r.id) || [])[0];
+  const thumb = img ? `<img src="${img}" alt="">` : ['reading', 'waiting'].includes(r.status) ? '<span class="spin"></span>' :
+    r.src.kind === 'manual' ? 'No receipt' : (r.fileId && !IMGS.has(r.id)) ? '<span class="spin"></span>' : 'Receipt';
   const f = k => r.flags[k] ? ' chk' : '';
   const t = rowTotal(r);
+  const fx = r.fx ? (r.fx.rate
+    ? `<div class="rfx">Charged in US dollars: US$${r.fx.usd.toFixed(2)} × ${r.fx.rate.toFixed(4)} (Bank of Canada rate, ${esc(r.fx.on)}) = C$${r2(r.fx.usd * r.fx.rate).toFixed(2)}. If your card statement shows a different amount, type that in.</div>`
+    : `<div class="rfx">Charged in US dollars: US$${r.fx.usd.toFixed(2)}. Please type the Canadian amount from your card statement.</div>`) : '';
   return `<li class="row" data-id="${r.id}" draggable="true">
     <div class="rnum" title="Drag to move">${i + 1}<small>⋮⋮</small></div>
-    <div class="thumb${r.kind === 'manual' ? ' empty' : ''}" data-a="view">${thumb}</div>
+    <div class="thumb${r.src.kind === 'manual' ? ' empty' : ''}" data-a="view">${thumb}</div>
     <div>
-      <div class="rhead">${chip(r)}<span class="rname" title="${esc(r.name)}">${esc(r.name || 'Typed in by hand')}</span></div>
+      <div class="rhead">${chip(r)}<span class="rname" title="${esc(r.src.name)}">${esc(r.src.name || 'Typed in by hand')}</span></div>
+      ${srcLine(r) ? `<div class="rsrc">${srcLine(r)}</div>` : ''}
       <div class="fields">
         <label class="${f('date')}">Date<input type="date" data-f="date" value="${esc(r.date)}"></label>
         <label class="w2${f('supplier')}">Supplier<input type="text" data-f="supplier" list="supList" value="${esc(r.supplier)}"></label>
@@ -583,7 +946,8 @@ function rowHTML(r, i) {
         <label>Tax<input type="text" class="money" inputmode="decimal" data-f="tax" value="${plain(r.tax)}"></label>
         <div class="rtot">Total<b>${t == null ? '—' : money(t)}</b></div>
       </div>
-      ${r.error ? `<div class="rerr">${esc(r.error)}${FILES.has(r.id) ? ' <button type="button" class="addrow" data-a="retry">Try again</button>' : ''}</div>` : ''}
+      ${fx}
+      ${r.error ? `<div class="rerr">${esc(r.error)}${FILES.has(r.src.key) ? ' <button type="button" class="addrow" data-a="retry">Try again</button>' : ''}</div>` : ''}
     </div>
     <div class="ract">
       <button type="button" data-a="up" title="Move up"${i ? '' : ' disabled'}>↑</button>
@@ -596,11 +960,9 @@ function renderRows() {
   $('#rows').innerHTML = S.rows.map(rowHTML).join('');
   const sup = [...new Set([...savedSuppliers(), ...ReceiptParser.knownNames])];
   $('#supList').innerHTML = sup.map(s => `<option value="${esc(s)}">`).join('');
-  const link = $('#driveLink'); link.hidden = !S.folderUrl; if (S.folderUrl) link.href = S.folderUrl;
-  const checks = S.rows.filter(r => r.status !== 'reading' && (needsCheck(r) || r.status === 'error')).length;
-  if (checks && !$('#note').classList.contains('err')) note(`${checks} receipt${checks > 1 ? 's need' : ' needs'} a quick look: the yellow boxes are guesses.`);
-  else if (!checks && !$('#note').classList.contains('err')) note('');
+  driveLink(); checkNote();
 }
+function driveLink() { const link = $('#driveLink'); link.hidden = !S.folderUrl; if (S.folderUrl) link.href = S.folderUrl; }
 function renderRow(id) {
   const li = document.querySelector(`.row[data-id="${id}"]`), i = S.rows.findIndex(r => r.id === id);
   if (!li || i < 0) return renderRows();
@@ -608,13 +970,11 @@ function renderRow(id) {
   const keep = document.activeElement && li.contains(document.activeElement) ? document.activeElement.dataset.f : null;
   li.replaceWith(tmp.firstElementChild);
   if (keep) { const el = document.querySelector(`.row[data-id="${id}"] [data-f="${keep}"]`); if (el) el.focus(); }
-  const checks = S.rows.filter(r => r.status !== 'reading' && (needsCheck(r) || r.status === 'error')).length;
-  if (!$('#note').classList.contains('err')) note(checks ? `${checks} receipt${checks > 1 ? 's need' : ' needs'} a quick look: the yellow boxes are guesses.` : '');
-  const link = $('#driveLink'); link.hidden = !S.folderUrl; if (S.folderUrl) link.href = S.folderUrl;
+  driveLink(); checkNote();
 }
 function renderAll() {
   $('#submittedBy').value = S.submittedBy; $('#defDesc').value = S.defDesc; $('#dateSubmitted').value = S.dateSubmitted;
-  $('#splitTax').checked = S.splitTax; $('#attach').checked = S.attach;
+  $('#splitTax').checked = S.splitTax; $('#attach').checked = S.attach; $('#splitScans').checked = S.splitScans;
   renderRows(); renderPreview();
 }
 
@@ -625,9 +985,8 @@ $('#rows').addEventListener('input', e => {
   if (k === 'amount' || k === 'tax') { r[k] = num(el.value); r.edited[k] = true; r.flags.amount = false; li.querySelector('.rtot b').textContent = rowTotal(r) == null ? '—' : money(rowTotal(r)); }
   else { r[k] = el.value; r.edited[k] = true; if (k in r.flags) r.flags[k] = false; }
   el.parentElement.classList.remove('chk');
-  if (k === 'budget') el.parentElement.classList.remove('chk');
   if (r.status === 'check' && !needsCheck(r)) r.status = 'done';
-  save(); renderPreview();
+  save(); renderPreview(); tidySoon();
 });
 $('#rows').addEventListener('change', e => {
   const el = e.target, li = el.closest('.row'); if (!li) return;
@@ -637,6 +996,7 @@ $('#rows').addEventListener('change', e => {
     const list = savedSuppliers().filter(s => s.toLowerCase() !== r.supplier.trim().toLowerCase());
     list.unshift(r.supplier.trim()); store.set(LS_SUP, list.slice(0, 150));
   }
+  if (el.dataset.f === 'date' && r.fx && !r.edited.amount && !r.edited.tax) { applyFx(r).then(() => { save(); renderRow(r.id); renderPreview(); }); }
   if (r.status === 'error' && r.amount != null) { r.status = 'done'; r.error = ''; }
   save(); renderRow(r.id);
 });
@@ -648,12 +1008,15 @@ $('#rows').addEventListener('click', e => {
   else if (a === 'down' && i < S.rows.length - 1) { S.rows.splice(i + 1, 0, S.rows.splice(i, 1)[0]); }
   else if (a === 'del') {
     if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Remove?'; setTimeout(() => { if (b.isConnected) { b.classList.remove('sure'); b.textContent = '✕'; } }, 3000); return; }
-    S.rows.splice(i, 1); FILES.delete(id); IMGS.delete(id);
+    const gone = S.rows.splice(i, 1)[0]; IMGS.delete(id);
+    const q = queue.indexOf(id); if (q >= 0) queue.splice(q, 1);
+    if (gone.fileId) server('removeReceipt', gone.fileId).catch(() => {});
+    releaseFiles();
   }
-  else if (a === 'retry') { queue.push(id); pump(); return; }
+  else if (a === 'retry') { const r = rowById(id); r.status = 'waiting'; r.error = ''; if (r.src.kind === 'scan' && !r.src.page && r.src.pages > 1 && S.splitScans) r.src.kind = 'pdf'; queue.push(id); renderRow(id); pump(); return; }
   else if (a === 'view') { openViewer(id); return; }
   else return;
-  save(); renderRows(); renderPreview();
+  save(); renderRows(); renderPreview(); tidySoon();
 });
 // drag rows to reorder
 let dragId = null;
@@ -665,53 +1028,59 @@ $('#rows').addEventListener('dragover', e => {
   if (li && li.dataset.id !== dragId) { const box = li.getBoundingClientRect(); li.classList.add(e.clientY < box.top + box.height / 2 ? 'dropbefore' : 'dropafter'); }
 });
 $('#rows').addEventListener('drop', e => {
-  if (!dragId) return; e.preventDefault();
+  if (!dragId) return; e.preventDefault(); e.stopPropagation();
   const li = e.target.closest('.row'); if (!li || li.dataset.id === dragId) return;
   const box = li.getBoundingClientRect(), after = e.clientY >= box.top + box.height / 2;
   const moving = S.rows.splice(S.rows.findIndex(r => r.id === dragId), 1)[0];
   const at = S.rows.findIndex(r => r.id === li.dataset.id) + (after ? 1 : 0);
-  S.rows.splice(at, 0, moving); dragId = null; save(); renderRows(); renderPreview();
+  S.rows.splice(at, 0, moving); dragId = null; save(); renderRows(); renderPreview(); tidySoon();
 });
 
 // settings
 $('#submittedBy').addEventListener('input', e => { S.submittedBy = e.target.value; save(); renderPreview(); });
-$('#defDesc').addEventListener('change', e => { const old = S.defDesc; S.defDesc = e.target.value; S.rows.forEach(r => { if (!r.edited.desc && r.desc === old) r.desc = S.defDesc; }); save(); renderRows(); renderPreview(); });
+$('#defDesc').addEventListener('change', e => { const old = S.defDesc; S.defDesc = e.target.value; S.rows.forEach(r => { if (!r.edited.desc && r.desc.startsWith(old)) r.desc = S.defDesc + r.desc.slice(old.length); }); save(); renderRows(); renderPreview(); });
 $('#dateSubmitted').addEventListener('input', e => { S.dateSubmitted = e.target.value; save(); renderPreview(); });
-$('#splitTax').addEventListener('change', e => { S.splitTax = e.target.checked; S.rows.forEach(r => { if (r.parsed && !r.edited.amount && !r.edited.tax) setMoney(r); }); save(); renderRows(); renderPreview(); });
+$('#splitTax').addEventListener('change', e => { S.splitTax = e.target.checked; S.rows.forEach(r => { if (r.parsed && !r.edited.amount && !r.edited.tax) setMoney(r); }); save(); renderRows(); renderPreview(); tidySoon(); });
 $('#attach').addEventListener('change', e => { S.attach = e.target.checked; save(); renderPreview(); });
+$('#splitScans').addEventListener('change', e => { S.splitScans = e.target.checked; save(); });
 $('#addRow').addEventListener('click', () => { S.rows.push(newRow({})); save(); renderRows(); renderPreview(); const last = document.querySelector('.row:last-child [data-f="date"]'); if (last) last.focus(); });
 
 // picking and dropping files
-$('#file').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
-const drop = $('#drop');
-['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); drop.classList.add('over'); } }));
-['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { if (t === 'dragleave' && e.relatedTarget) return; drop.classList.remove('over'); }));
-document.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
+['fileCam', 'filePhotos', 'filePdf'].forEach(id => $('#' + id).addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; }));
+const adder = $('#adder');
+['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { if (!dragId && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); adder.classList.add('over'); } }));
+['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { if (t === 'dragleave' && e.relatedTarget) return; adder.classList.remove('over'); }));
+document.addEventListener('drop', e => { if (!dragId && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
 
 // new sheet (tap twice) and print
 $('#newBtn').addEventListener('click', e => {
   const b = e.currentTarget;
   if (S.rows.length && !b.classList.contains('warn')) { b.classList.add('warn'); b.textContent = 'Tap again to clear'; setTimeout(() => { b.classList.remove('warn'); b.textContent = 'New sheet'; }, 3000); return; }
   b.classList.remove('warn'); b.textContent = 'New sheet';
-  S = fresh(S); FILES.clear(); IMGS.clear(); queue.length = 0; save(); note(''); renderAll();
+  S = fresh(S); FILES.clear(); [...PDFS.keys()].forEach(closePdf); IMGS.clear(); queue.length = 0; save(); note(''); renderAll();
 });
 $('#printBtn').addEventListener('click', async () => {
-  if (S.rows.some(r => r.status === 'reading')) { note('Some receipts are still being read. Please wait a moment, then print.'); return; }
-  const pending = S.attach ? S.rows.filter(r => r.fileId && !IMGS.get(r.id)) : [];
-  if (pending.length) { note('Getting the receipt pictures ready…'); await Promise.all(pending.map(r => loadImage(r.id))); note(''); }
-  await Promise.all([...document.querySelectorAll('#paper img')].map(i => i.decode ? i.decode().catch(() => {}) : 0));
+  if (S.rows.some(r => ['waiting', 'reading'].includes(r.status))) { note('Some receipts are still being read. Please wait a moment, then print.'); return; }
+  if (S.attach) {
+    const missing = S.rows.filter(r => r.fileId && !(IMGS.get(r.id) || []).length);
+    missing.forEach(r => IMGS.delete(r.id));
+    if (missing.length) { note('Getting the receipt pictures ready…', false, 'info'); await Promise.all(missing.map(r => loadImages(r.id))); note(''); }
+  }
+  clearTimeout(tidyTimer); tidy();
+  renderPreviewNow(); await preparePrint();
   window.print();
 });
 
 // big view of a receipt
 function openViewer(id) {
-  const r = rowById(id); if (!r || r.kind === 'manual') return;
-  const img = IMGS.get(id);
-  $('#vImg').innerHTML = img ? `<img src="${img}" alt="">` : '';
-  $('#vTitle').textContent = r.name;
+  const r = rowById(id); if (!r || r.src.kind === 'manual') return;
+  const imgs = IMGS.get(id) || [];
+  $('#vImg').innerHTML = imgs.map(s => `<img src="${s}" alt="">`).join('');
+  $('#vTitle').textContent = r.src.name + (r.src.page && r.src.pages > 1 ? ` (page ${r.src.page})` : '');
   $('#vLink').hidden = !r.fileUrl; $('#vLink').href = r.fileUrl || '#';
   $('#vText').textContent = r.text ? 'Text found on the receipt:\n\n' + r.text : 'No text was found on this receipt.';
   $('#viewer').classList.add('show');
+  if (!imgs.length) loadImages(id).then(() => { if ($('#viewer').classList.contains('show')) $('#vImg').innerHTML = (IMGS.get(id) || []).map(s => `<img src="${s}" alt="">`).join(''); });
 }
 $('#vClose').addEventListener('click', () => $('#viewer').classList.remove('show'));
 $('#viewer').addEventListener('click', e => { if (e.target.id === 'viewer') $('#viewer').classList.remove('show'); });
@@ -731,6 +1100,8 @@ function summary(rows) {
     const these = rows.filter(r => r.budget === b);
     if (these.length) lines.push(`${b}: ${these.length} expense${these.length > 1 ? 's' : ''}, ${money(r2(these.reduce((a, r) => a + (rowTotal(r) || 0), 0)))}.`);
   }
+  const usd = rows.filter(r => r.fx);
+  if (usd.length) lines.push(`${usd.length} ${usd.length > 1 ? 'were' : 'was'} charged in US dollars and converted to Canadian dollars.`);
   return lines.join('\n');
 }
 function formHTML() {
@@ -739,6 +1110,9 @@ function formHTML() {
   const sumA = r2(all.reduce((a, r) => a + (r.amount || 0), 0)), sumT = r2(all.reduce((a, r) => a + (r.tax || 0), 0));
   const budget = b => { const t = all.filter(r => r.budget === b); return t.length ? money(r2(t.reduce((a, r) => a + (rowTotal(r) || 0), 0))) : ''; };
   const n = Math.max(12, all.length);
+  // Rows get a little shorter when there are many, so the form stays on one page up to about 28 receipts.
+  const rowH = n <= 12 ? 21.3 : Math.max(15.5, Math.min(21.3, 448 / n));
+  const rowCss = rowH < 21.3 ? ` style="--rowh:${rowH.toFixed(1)}px;--rowf:${rowH < 18 ? 12 : 13.4}px"` : '';
   let body = '';
   for (let i = 0; i < n; i++) {
     const r = all[i];
@@ -748,7 +1122,7 @@ function formHTML() {
             `<td class="r">${money(r.amount)}</td><td class="r">${r.tax ? money(r.tax) : ''}</td><td class="r">${t == null ? '' : money(t)}</td></tr>`;
   }
   body += `<tr class="tot"><td colspan="4" class="lbl" style="text-align:right">Total</td><td class="r">${money(sumA)}</td><td class="r">${money(sumT)}</td><td class="r">${money(r2(sumA + sumT))}</td></tr>`;
-  return `<div class="page form${n > 22 ? ' long' : ''}">
+  return `<div class="page form${n > 28 ? ' long' : ''}"${rowCss}>
     <div class="f-head"><img class="f-logo" src="${LOGO}" alt="">
       <div class="f-title"><h1>Expense Reimbursement Form</h1><p>Use for reimbursement of all company expenses that were paid personally.</p></div></div>
     <div class="f-sub"><span class="lbl">Submitted by:</span><div class="f-line">${esc(S.submittedBy)}</div></div>
@@ -763,21 +1137,50 @@ function formHTML() {
     <div class="f-sign"><span class="lbl">Director's Approval</span><div class="f-line"></div></div>
   </div>`;
 }
+// Every receipt prints after the form, one per page; long thin receipts are cut into side-by-side strips so they stay readable.
 function receiptPages() {
   if (!S.attach) return '';
+  const total = S.rows.length;
   return S.rows.map((r, i) => {
-    if (r.kind === 'manual') return '';
-    const img = IMGS.get(r.id), t = rowTotal(r);
-    const cap = `<div class="cap"><b>Receipt ${i + 1} of ${S.rows.length}</b> · ${esc(r.supplier || r.name)}${r.date ? ' · ' + esc(r.date) : ''}${t != null ? ' · ' + money(t) : ''}</div>`;
-    const pic = img ? `<img src="${img}" alt="">` : `<div class="noimg">${img === '' || r.status === 'reading' ? 'Loading the picture…' : 'No picture available. The original is saved in Google Drive: ' + esc(r.name)}</div>`;
-    return `<div class="page rcpt">${cap}${pic}</div>`;
+    if (r.src.kind === 'manual') return '';
+    const imgs = IMGS.get(r.id) || [], t = rowTotal(r);
+    const cap = (k, n) => `<div class="cap"><b>Receipt ${i + 1} of ${total}</b> · ${esc(r.supplier || r.src.name)}${r.date ? ' · ' + esc(r.date) : ''}${t != null ? ' · ' + money(t) : ''}${n > 1 ? ` · page ${k + 1} of ${n}` : ''}</div>`;
+    if (!imgs.length) return `<div class="page rcpt">${cap(0, 1)}<div class="noimg">${r.fileId && !IMGS.has(r.id) ? 'Loading the picture…' : r.fileId ? 'The picture could not be loaded here. The receipt is saved in Google Drive: ' + esc(r.driveName || r.src.name) : 'No picture for this receipt.'}</div></div>`;
+    return imgs.map((src, k) => `<div class="page rcpt">${cap(k, imgs.length)}<div class="pics" data-src="${k}" data-row="${r.id}"><img src="${src}" alt=""></div></div>`).join('');
   }).join('');
 }
-let pvTimer = 0;
-function renderPreview() {
-  clearTimeout(pvTimer);
-  pvTimer = setTimeout(() => { $('#paper').innerHTML = formHTML() + receiptPages(); fit(); }, 30);
+const strips = new Map();
+function stripsFor(src) {
+  if (strips.has(src)) return Promise.resolve(strips.get(src));
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const a = img.naturalHeight / img.naturalWidth, n = Math.max(1, Math.min(3, Math.round(Math.sqrt(a / 1.3))));
+      if (n === 1) { strips.set(src, null); return res(null); }
+      const seg = Math.ceil(img.naturalHeight / n), lap = Math.round(seg * 0.03), out = [];
+      for (let k = 0; k < n; k++) {
+        const y0 = Math.max(0, k * seg - lap), y1 = Math.min(img.naturalHeight, (k + 1) * seg + lap);
+        const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = y1 - y0;
+        c.getContext('2d').drawImage(img, 0, y0, img.naturalWidth, y1 - y0, 0, 0, img.naturalWidth, y1 - y0);
+        out.push(c.toDataURL('image/jpeg', 0.85)); c.width = c.height = 0;
+      }
+      strips.set(src, out); res(out);
+    };
+    img.onerror = () => res(null);
+    img.src = src;
+  });
 }
+async function preparePrint() {
+  for (const box of document.querySelectorAll('#paper .rcpt .pics')) {
+    const img = box.querySelector('img'); if (!img) continue;
+    const parts = await stripsFor(img.getAttribute('src'));
+    if (parts) { box.classList.add('cols'); box.innerHTML = parts.map(s => `<img src="${s}" alt="">`).join(''); }
+  }
+  await Promise.all([...document.querySelectorAll('#paper img')].map(i => i.decode ? i.decode().catch(() => {}) : 0));
+}
+let pvTimer = 0;
+function renderPreviewNow() { clearTimeout(pvTimer); $('#paper').innerHTML = formHTML() + receiptPages(); fit(); }
+function renderPreview() { clearTimeout(pvTimer); pvTimer = setTimeout(() => { renderPreviewNow(); preparePrint().then(fit); }, 60); }
 function fit() {
   const pv = $('#preview'), sc = $('#pvScale'), wrap = $('#pvWrap');
   const avail = pv.clientWidth - 32, k = Math.min(1, avail / 816);
@@ -787,8 +1190,8 @@ function fit() {
 new ResizeObserver(fit).observe($('#preview'));
 
 renderAll();
-S.rows.filter(r => r.fileId).forEach((r, i) => setTimeout(() => loadImage(r.id), 300 * i));
-window.__tsr = { get state() { return S; }, IMGS };
+S.rows.filter(r => r.fileId).forEach((r, i) => setTimeout(() => loadImages(r.id), 400 * i));
+window.__tsr = { get state() { return S; }, IMGS, addFiles };
 })();
 </script>
 </body>
