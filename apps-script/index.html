@@ -164,6 +164,25 @@ main{display:grid;grid-template-columns:minmax(380px,540px) 1fr;gap:18px;padding
   #paper .page:last-child{break-after:auto}
 }
 </style>
+<script>
+/* If anything on the page breaks, say so at the bottom of the screen instead of failing silently. */
+(function () {
+  function show(msg) {
+    try {
+      var d = document.getElementById('pageProblem');
+      if (!d) {
+        d = document.createElement('div'); d.id = 'pageProblem';
+        d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#fde8e8;color:#8a1c1c;border-top:2px solid #e0a0a0;padding:8px 14px;font:13px/1.4 system-ui,sans-serif;white-space:pre-wrap';
+        (document.body || document.documentElement).appendChild(d);
+        d.textContent = 'Something went wrong on this page. Please send a screenshot of this message:\n';
+      }
+      d.textContent += msg + '\n';
+    } catch (e) {}
+  }
+  window.addEventListener('error', function (e) { if (e && e.message) show(e.message + ' (line ' + (e.lineno || '?') + ':' + (e.colno || '?') + ')'); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; show('Unhandled: ' + ((r && (r.message || r)) || 'unknown')); });
+})();
+</script>
 </head>
 <body>
 <header class="bar">
@@ -559,7 +578,8 @@ async function retry(fn, tries = 3) {
 
 /* ---------- the PDF reader (pdf.js, loaded only when a PDF is added) ---------- */
 const PDFJS = '6.2.108';
-const PDFJS_BASES = [`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS}/legacy/build/`, `https://unpkg.com/pdfjs-dist@${PDFJS}/legacy/build/`];
+// Plain quotes on purpose: Apps Script breaks the page when a backtick string holds a web address.
+const PDFJS_BASES = ['https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS + '/legacy/build/', 'https://unpkg.com/pdfjs-dist@' + PDFJS + '/legacy/build/'];
 let pdfjsReady = null;
 function pdfjs() {
   if (pdfjsReady) return pdfjsReady;
