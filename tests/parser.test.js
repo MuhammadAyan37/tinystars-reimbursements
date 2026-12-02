@@ -230,12 +230,134 @@ TOTAL NUMBER OF ITEMS SOLD = 3`,
     conf: { date: 'ok', supplier: 'known', total: 'ok' },
   },
   {
+    name: 'Shell pay-at-pump: "AMOUNT:" line and year-first date',
+    text: `SHELL CANADA PRODUCTS
+GRANDE PRAIRIE AB
+Description Qty Amount
+REGULAR 9.21 L
+Tax on $0.00 $0.00
+TOTAL $14.10
+GST INCLUDED $0.67
+MASTERCARD
+AMOUNT: $ 14.10
+DATE: 2026/10/31
+REFERENCE # 0016202149 H`,
+    want: { date: '2026-10-31', supplier: 'Shell', total: 14.10, tax: 0.67 },
+    conf: { date: 'ok', supplier: 'known', total: 'ok' },
+  },
+  {
+    name: 'Moneris slip: year/month/day written 26/10/30',
+    text: `DOLLARAMA
+GRANDE PRAIRIE AB T8W 0G9
+MASTERCARD $23.63
+PURCHASE
+AMOUNT : $ 23.63
+DATE/TIME: 26/10/30 10:35:42
+APPROVED - THANK YOU`,
+    want: { date: '2026-10-30', supplier: 'Dollarama', total: 23.63 },
+    conf: { date: 'ok', total: 'ok' },
+  },
+  {
+    name: 'Dollar Tree: "Oct 29,2026" with no space after the comma',
+    text: `DOLLAR TREE
+Store 8077 Grande Prairie AB
+Oct 29,2026 17:05:55
+MASTERCARD
+Amount $16.54
+Total $16.54`,
+    want: { date: '2026-10-29', supplier: 'Dollar Tree', total: 16.54 },
+    conf: { date: 'ok', total: 'ok' },
+  },
+  {
+    name: 'Treasure Hunt Bins: "17-Oct.-2026" and day/month/year',
+    text: `Transaction Record
+Treasure Hunt Bins Ltd
+17-Oct.-2026 12:44:49p.m
+Subtotal $30.00
+GST 5% $1.50
+Total $31.50
+DEBIT CARD SALE $31.50
+Payment Date 17/10/2026 12:45:07`,
+    want: { date: '2026-10-17', supplier: 'Treasure Hunt Bins', total: 31.50, tax: 1.50 },
+    conf: { date: 'ok', supplier: 'known', total: 'ok' },
+  },
+  {
+    name: 'Made-up digital invoice in US dollars (Stripe-style layout from a PDF)',
+    text: `Invoice
+Invoice number ABCD1234 0002
+Date of issue   October 21, 2026
+Date due   October 21, 2026
+Bookly LLC @bookly   Bill to
+100 Example Street   Jane Doe
+Springfield, Oregon 97477   Grande Prairie Alberta
+United States   Canada
+$26.64 USD due October 21, 2026
+Description   Qty   Unit price   Tax   Amount
+Standard   2   $12.00   11%   $24.00
+Oct 21 Nov 21, 2026
+Subtotal   $24.00
+Total excluding tax   $24.00
+GST - Canada  5% on $24.00    $1.20
+PST - Saskatchewan  6% on $24.00    $1.44
+Total   $26.64
+Amount due   $26.64 USD`,
+    want: { date: '2026-10-21', supplier: 'Bookly', total: 26.64, tax: 2.64, currency: 'USD' },
+    conf: { date: 'ok', total: 'ok' },
+  },
+  {
+    name: 'Made-up digital invoice in Canadian dollars ("CA$", company with PBC)',
+    text: `Invoice
+Invoice number EFGH5678 0004
+Date of issue   October 15, 2026
+Example Software, PBC @example   Bill to
+1 Market Street   Jane Doe
+CA$118.64 due October 15, 2026
+Description   Qty   Unit price   Tax   Amount
+Team plan   1   CA$140.00   5%   CA$140.00
+Unused time on old plan after 15 Oct 2026   1   5%    CA$27.01
+Subtotal   CA$112.99
+Total excluding tax   CA$112.99
+GST - Canada  5% on CA$112.99    CA$5.65
+Total   CA$118.64
+Amount due   CA$118.64`,
+    want: { date: '2026-10-15', supplier: 'Example Software', total: 118.64, tax: 5.65, currency: 'CAD' },
+    conf: { date: 'ok', total: 'ok' },
+  },
+  {
+    name: 'Made-up US invoice whose taxes sit on separate lines: tax = total minus "total excluding tax"',
+    text: `Invoice
+Date of issue   October 19, 2026
+Widgetco LLC   Bill to
+$220.88 USD due October 19, 2026
+Subtotal   $297.00
+Promotion 33% off    $98.01
+Total excluding tax   $198.99
+$9.95
+GST - Canada  5% on $198.99
+$11.94
+PST - Saskatchewan  6% on $198.99
+Total   $220.88
+Amount due   $220.88 USD`,
+    want: { date: '2026-10-19', supplier: 'Widgetco', total: 220.88, tax: 21.89, currency: 'USD' },
+  },
+  {
     name: 'Empty text',
     text: '',
     want: { date: '', supplier: '', total: null, tax: null },
     conf: { date: 'missing', supplier: 'missing', total: 'missing' },
   },
 ];
+
+// Lines rebuilt from a PDF's text layer (pdf.js items: text plus position).
+const item = (s, x, y, w, h = 10) => ({ str: s, transform: [h, 0, 0, h, x, y], width: w, height: h });
+const rebuilt = P.linesFromItems([
+  item('Total', 300, 100, 25), item('$26.64', 500, 100.6, 32),
+  item('Invoice', 50, 700, 40), item('Date of issue', 50, 680, 62), item('October 21, 2026', 200, 680, 80),
+  item('Sub', 300, 120, 16), item('total', 316.5, 120, 22), item('$24.00', 500, 120, 30),
+]);
+const want = ['Invoice', 'Date of issue   October 21, 2026', 'Subtotal   $24.00', 'Total   $26.64'];
+if (JSON.stringify(rebuilt) !== JSON.stringify(want)) { console.log('FAIL pdf text lines', JSON.stringify(rebuilt)); process.exitCode = 1; }
+else console.log('ok   pdf text lines rebuilt in reading order');
 
 let fails = 0;
 for (const c of cases) {
@@ -247,4 +369,4 @@ for (const c of cases) {
   else console.log('ok  ', c.name, JSON.stringify(got.conf));
 }
 console.log(fails ? `\n${fails} failing` : '\nall passed');
-process.exit(fails ? 1 : 0);
+process.exit(fails || process.exitCode ? 1 : 0);
