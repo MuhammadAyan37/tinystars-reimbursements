@@ -14,14 +14,14 @@ Add the receipts in order, and the app reads each one and fills one row per rece
 - **Prints the exact form.** Same layout as the Excel form: logo, Operational / Administration boxes, the 7-column table with totals, the accounting summary, and the signature lines.
 - **Budgets and summary.** Set each row to Operational or Administration. The boxes at the top and the summary update by themselves.
 - **GST.** By default the full amount goes in *Amount* and *Tax* stays empty, like the paper form. Tick **Put GST in the Tax column** to split it out.
-- **Receipts kept in Drive.** Every receipt is saved in **Tiny Stars reimbursements**, one folder per sheet.
+- **Receipts kept in Drive.** Every receipt is saved in **Tiny Stars reimbursements** in the reception account's Drive, one folder per sheet.
 - **Learns supplier names.** Fix a supplier once (for example "Nillkin") and it's recognised next time.
 - The sheet stays on the device until **New sheet** is pressed, so a refresh doesn't lose work.
 
 ## How it works
 
 ```
-Phone or computer browser                 Google Apps Script (runs as marketing@tinystars.ca)
+Phone or computer browser                 Google Apps Script (runs as reception@tinystars.ca)
 ┌──────────────────────────┐   receipt    ┌──────────────────────────────────────────────┐
 │ index.html               │ ───────────▶ │ readReceipt(): save to Drive folder,          │
 │  · shrinks photos         │              │   convert a copy to a Google Doc (OCR),       │
@@ -39,9 +39,9 @@ Phone or computer browser                 Google Apps Script (runs as marketing@
 
 ## Setup
 
-1. Create an Apps Script project at [script.google.com](https://script.google.com) while signed in as the Tiny Stars account.
+1. Create an Apps Script project at [script.google.com](https://script.google.com) while signed in as reception@tinystars.ca.
 2. Paste `apps-script/Code.gs` into `Code.gs`, and add an HTML file called `index` with `apps-script/index.html`.
-3. **Deploy → New deployment → Web app.** Set *Execute as* to **Me** and *Who has access* to **Anyone within Tiny Stars**.
+3. **Deploy → New deployment → Web app.** Set *Execute as* to **Me** and *Who has access* to **Only myself**, so it stays for personal use.
 4. Open the web app link and allow access to Google Drive the first time.
 
 To update: paste the new files, save, then **Deploy → Manage deployments → Edit → New version**. The link stays the same.
@@ -56,6 +56,6 @@ The tests run on every push (GitHub Actions).
 
 ## Privacy
 
-- Only people signed in with a Tiny Stars Google account can open the app.
+- Only the reception@tinystars.ca account can open the app. It is separate from the reception TV and never appears there.
 - Receipts are stored only in the Tiny Stars Google Drive. The temporary text copy Drive makes for each receipt goes to the bin straight away.
 - No API keys or passwords are used or stored.
