@@ -10,8 +10,8 @@
  *   index.html  the page (form, receipt reader and print layout)
  *
  * Deploy: Deploy > New deployment > Web app
- *   Execute as:     Me (marketing@tinystars.ca)
- *   Who has access: Anyone within Tiny Stars
+ *   Execute as:     Me (reception@tinystars.ca)
+ *   Who has access: Only myself (only the reception account can open it)
  *
  * Receipts are kept in the Drive folder "Tiny Stars reimbursements", one
  * subfolder per sheet.
@@ -140,8 +140,20 @@ function isOurs_(file) {
   return false;
 }
 
-/** Run once from the editor to check that Drive OCR works for this account. */
-function testOcr() {
-  const blob = UrlFetchApp.fetch('https://raw.githubusercontent.com/MuhammadAyan37/tinystars-reimbursements/main/samples/receipt-1.jpg').getBlob();
-  Logger.log(ocr_(blob));
+/**
+ * Run from the editor to check everything end to end: reads the made-up sample
+ * receipts from GitHub with Drive OCR, then runs the page's own parser on the
+ * text and logs what it found. Nothing is saved to Drive.
+ */
+function testReceipts() {
+  const html = HtmlService.createTemplateFromFile('index').getRawContent();
+  const code = html.split('// ==== RECEIPT PARSER START ====')[1].split('// ==== RECEIPT PARSER END ====')[0];
+  const parser = new Function(code + '\nreturn ReceiptParser;')();
+  ['receipt-1', 'receipt-2', 'receipt-3'].forEach(name => {
+    const url = 'https://raw.githubusercontent.com/MuhammadAyan37/tinystars-reimbursements/main/samples/' + name + '.jpg';
+    const text = ocr_(UrlFetchApp.fetch(url).getBlob().setName(name + '.jpg'));
+    Logger.log(name + ' text:\n' + text);
+    Logger.log(name + ' found: ' + JSON.stringify(parser.parse(text)));
+  });
+  Logger.log('Receipts folder: ' + rootFolder_().getUrl());
 }
